@@ -1,0 +1,30 @@
+{
+  "name": "ai-lost-and-found",
+  "version": "1.0.0",
+  "description": "AI-Powered Lost & Found Matching MERN Stack Application",
+  "main": "server/server.js",
+  "scripts": {
+    "setup": "cd server && npm install && cd ../client && npm install",
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd server && npm run dev",
+    "client": "cd client && npm run dev",
+    "seed": "cd server && npm run seed",
+    "test:verify": "cd server && npm test",
+    "build": "cd client && npm run build"
+  },
+  "keywords": [
+    "mern",
+    "ai",
+    "lost-and-found",
+    "matching-engine",
+    "react",
+    "nodejs",
+    "express",
+    "mongodb"
+  ],
+  "author": "AI Lost & Found Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
