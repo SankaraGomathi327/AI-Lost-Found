@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -9,307 +10,315 @@ import {
   Bell,
   MessageSquare,
   ShieldAlert,
-  User,
   LogOut,
   Menu,
   X,
-  Compass,
   FileCheck,
+  ArrowUpRight,
+  User
 } from 'lucide-react';
 
 export default function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { unreadCount } = useNotifications();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const navigate = useNavigate();
   const location = useLocation();
 
   const isActive = (path) => location.pathname === path;
 
+  const linkStyle = (path) =>
+    `relative flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
+      isActive(path)
+        ? 'bg-white/15 text-white shadow-inner shadow-white/10'
+        : 'text-slate-300 hover:text-white hover:bg-white/10'
+    }`;
+
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  const handleLogout = () => {
+    logout();
+    closeMobileMenu();
+    navigate('/');
+  };
+
   return (
-    <nav className="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Brand Logo */}
-          <Link to="/" className="flex items-center space-x-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-indigo-500 to-purple-600 p-0.5 shadow-lg shadow-cyan-500/20 group-hover:shadow-cyan-500/40 transition-all">
-              <div className="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-cyan-400 group-hover:rotate-12 transition-transform" />
+    <nav className="sticky top-0 z-50 w-full px-3 sm:px-6 pt-3">
+      <div className="max-w-[1450px] mx-auto">
+
+        {/* Glass Navigation Header */}
+        <div className="relative rounded-2xl border border-white/10 bg-slate-950/65 backdrop-blur-2xl shadow-[0_8px_40px_rgba(0,0,0,0.35)]">
+
+          {/* Subtle top light */}
+          <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/50 to-transparent" />
+
+          <div className="flex items-center justify-between min-h-[76px] px-4 sm:px-6 lg:px-7">
+
+            {/* Logo */}
+            <Link
+              to="/"
+              onClick={closeMobileMenu}
+              className="flex items-center gap-3 group shrink-0"
+            >
+              <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-300 via-blue-500 to-indigo-600 p-[1px] shadow-lg shadow-cyan-500/20 group-hover:shadow-cyan-400/50 group-hover:scale-105 transition-all duration-300">
+                <div className="w-full h-full rounded-2xl bg-slate-950 flex items-center justify-center">
+                  <Sparkles className="w-5 h-5 text-cyan-300 group-hover:rotate-12 transition-transform duration-300" />
+                </div>
               </div>
-            </div>
-            <div>
-              <span className="text-xl font-extrabold tracking-tight text-white flex items-center gap-1.5">
-                AI Lost & Found
-              </span>
-              <span className="block text-[10px] font-medium tracking-wider text-cyan-400 uppercase -mt-1">
-                Find What Matters. Faster.
-              </span>
-            </div>
-          </Link>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center space-x-1 lg:space-x-2">
-            <Link
-              to="/discovery"
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                isActive('/discovery')
-                  ? 'bg-slate-800 text-cyan-400'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-              }`}
-            >
-              <Search className="w-4 h-4" />
-              Explore Items
+              <div>
+                <span className="block text-white text-lg sm:text-xl font-bold tracking-tight">
+                  AI Lost <span className="text-cyan-300">&</span> Found
+                </span>
+                <span className="block text-[9px] sm:text-[10px] tracking-[2px] text-slate-400 uppercase">
+                  Find What Matters
+                </span>
+              </div>
             </Link>
 
-            <Link
-              to="/lost-items/create"
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                isActive('/lost-items/create')
-                  ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                  : 'text-rose-400 hover:bg-rose-500/10'
-              }`}
-            >
-              <PlusCircle className="w-4 h-4 text-rose-400" />
-              Report Lost
-            </Link>
+            {/* Desktop Navigation */}
+            <div className="hidden xl:flex items-center gap-1">
 
-            <Link
-              to="/found-items/create"
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                isActive('/found-items/create')
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                  : 'text-emerald-400 hover:bg-emerald-500/10'
-              }`}
-            >
-              <PlusCircle className="w-4 h-4 text-emerald-400" />
-              Report Found
-            </Link>
-
-            {isAuthenticated && (
-              <>
-                <Link
-                  to="/matches"
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                    isActive('/matches')
-                      ? 'bg-slate-800 text-purple-400'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                  }`}
-                >
-                  <Sparkles className="w-4 h-4 text-purple-400" />
-                  AI Matches
-                </Link>
-
-                <Link
-                  to="/claims"
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                    isActive('/claims')
-                      ? 'bg-slate-800 text-indigo-400'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                  }`}
-                >
-                  <FileCheck className="w-4 h-4 text-indigo-400" />
-                  Claims
-                </Link>
-
-                <Link
-                  to="/messages"
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                    isActive('/messages')
-                      ? 'bg-slate-800 text-cyan-400'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-                  }`}
-                >
-                  <MessageSquare className="w-4 h-4 text-cyan-400" />
-                  Messages
-                </Link>
-              </>
-            )}
-
-            {isAdmin && (
-              <Link
-                to="/admin/dashboard"
-                className="px-3 py-2 rounded-lg text-sm font-medium bg-purple-500/20 text-purple-300 border border-purple-500/30 hover:bg-purple-500/30 transition-colors flex items-center gap-1.5"
-              >
-                <ShieldAlert className="w-4 h-4 text-purple-400" />
-                Admin Panel
+              <Link to="/discovery" className={linkStyle('/discovery')}>
+                <Search size={16} />
+                Explore
               </Link>
-            )}
-          </div>
 
-          {/* Right Action Icons & Profile */}
-          <div className="hidden md:flex items-center space-x-3">
-            {isAuthenticated ? (
-              <>
+              <Link
+                to="/lost-items/create"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium text-rose-300 hover:text-white hover:bg-rose-500/15 transition-all duration-300"
+              >
+                <PlusCircle size={16} />
+                Report Lost
+              </Link>
+
+              <Link
+                to="/found-items/create"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium text-emerald-300 hover:text-white hover:bg-emerald-500/15 transition-all duration-300"
+              >
+                <PlusCircle size={16} />
+                Report Found
+              </Link>
+
+              {isAuthenticated && (
+                <>
+                  <Link to="/matches" className={linkStyle('/matches')}>
+                    <Sparkles size={16} className="text-purple-300" />
+                    AI Matches
+                  </Link>
+
+                  <Link to="/claims" className={linkStyle('/claims')}>
+                    <FileCheck size={16} />
+                    Claims
+                  </Link>
+
+                  <Link to="/messages" className={linkStyle('/messages')}>
+                    <MessageSquare size={16} />
+                    Messages
+                  </Link>
+                </>
+              )}
+
+              {isAdmin && (
+                <Link
+                  to="/admin/dashboard"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium text-purple-300 bg-purple-500/10 border border-purple-400/20 hover:bg-purple-500/20 transition-all duration-300"
+                >
+                  <ShieldAlert size={16} />
+                  Admin
+                </Link>
+              )}
+            </div>
+
+            {/* Right Actions */}
+            <div className="hidden md:flex items-center gap-3">
+
+              {isAuthenticated ? (
+                <>
+                  {/* Notifications */}
+                  <Link
+                    to="/notifications"
+                    className="relative flex items-center justify-center w-10 h-10 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-all duration-300"
+                    aria-label="Notifications"
+                  >
+                    <Bell size={19} />
+
+                    {unreadCount > 0 && (
+                      <span className="absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-bold flex items-center justify-center animate-pulse">
+                        {unreadCount > 9 ? '9+' : unreadCount}
+                      </span>
+                    )}
+                  </Link>
+
+                  {/* Profile */}
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-all duration-300"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center text-white text-sm font-bold">
+                      {user?.name?.charAt(0).toUpperCase() || 'U'}
+                    </div>
+
+                    <span className="text-sm text-slate-200 max-w-[100px] truncate">
+                      {user?.name?.split(' ')[0]}
+                    </span>
+                  </Link>
+
+                  {/* Logout */}
+                  <button
+                    onClick={handleLogout}
+                    title="Logout"
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all duration-300"
+                  >
+                    <LogOut size={18} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="px-4 py-2.5 rounded-full text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all duration-300"
+                  >
+                    Log In
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    className="group flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-400/40 hover:-translate-y-0.5 transition-all duration-300"
+                  >
+                    Get Started
+                    <ArrowUpRight size={16} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </Link>
+                </>
+              )}
+            </div>
+
+            {/* Mobile Menu Button */}
+            <div className="xl:hidden flex items-center gap-2">
+
+              {isAuthenticated && (
                 <Link
                   to="/notifications"
-                  className="relative p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+                  className="relative w-10 h-10 rounded-full flex items-center justify-center text-slate-300 hover:bg-white/10"
                 >
-                  <Bell className="w-5 h-5" />
+                  <Bell size={19} />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center animate-pulse">
+                    <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-cyan-400 text-slate-950 text-[9px] font-bold flex items-center justify-center">
                       {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                   )}
                 </Link>
+              )}
 
-                <div className="relative group">
-                  <Link
-                    to="/profile"
-                    className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-slate-800 transition-colors"
-                  >
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm">
-                      {user?.name?.charAt(0).toUpperCase() || 'U'}
-                    </div>
-                    <span className="text-sm font-medium text-slate-200">{user?.name?.split(' ')[0]}</span>
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="w-10 h-10 rounded-full border border-white/10 bg-white/5 text-white flex items-center justify-center hover:bg-white/15 transition-all duration-300"
+                aria-label="Toggle navigation menu"
+              >
+                {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Navigation Drawer */}
+          {mobileMenuOpen && (
+            <div className="xl:hidden border-t border-white/10 bg-slate-950/95 backdrop-blur-2xl rounded-b-2xl p-4 space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+
+              <Link
+                to="/discovery"
+                onClick={closeMobileMenu}
+                className={linkStyle('/discovery') + ' w-full'}
+              >
+                <Search size={17} />
+                Explore Items
+              </Link>
+
+              <Link
+                to="/lost-items/create"
+                onClick={closeMobileMenu}
+                className="flex items-center gap-2 w-full px-4 py-3 rounded-xl text-rose-300 hover:bg-rose-500/10 transition-all"
+              >
+                <PlusCircle size={17} />
+                Report Lost Item
+              </Link>
+
+              <Link
+                to="/found-items/create"
+                onClick={closeMobileMenu}
+                className="flex items-center gap-2 w-full px-4 py-3 rounded-xl text-emerald-300 hover:bg-emerald-500/10 transition-all"
+              >
+                <PlusCircle size={17} />
+                Report Found Item
+              </Link>
+
+              {isAuthenticated && (
+                <>
+                  <Link to="/matches" onClick={closeMobileMenu} className={linkStyle('/matches') + ' w-full'}>
+                    <Sparkles size={17} />
+                    AI Matches
                   </Link>
-                </div>
 
-                <button
-                  onClick={() => {
-                    logout();
-                    navigate('/');
-                  }}
-                  className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition-colors"
-                  title="Logout"
-                >
-                  <LogOut className="w-5 h-5" />
-                </button>
-              </>
-            ) : (
-              <div className="flex items-center space-x-3">
-                <Link
-                  to="/login"
-                  className="px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-colors"
-                >
-                  Log In
-                </Link>
-                <Link
-                  to="/register"
-                  className="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 rounded-xl shadow-lg shadow-cyan-500/25 transition-all"
-                >
-                  Get Started
-                </Link>
-              </div>
-            )}
-          </div>
+                  <Link to="/claims" onClick={closeMobileMenu} className={linkStyle('/claims') + ' w-full'}>
+                    <FileCheck size={17} />
+                    My Claims
+                  </Link>
 
-          {/* Mobile Menu Toggle Button */}
-          <div className="md:hidden flex items-center space-x-2">
-            {isAuthenticated && (
-              <Link to="/notifications" className="p-2 text-slate-300 relative">
-                <Bell className="w-6 h-6" />
-                {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-[10px] text-white flex items-center justify-center">
-                    {unreadCount}
-                  </span>
-                )}
-              </Link>
-            )}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-      </div>
+                  <Link to="/messages" onClick={closeMobileMenu} className={linkStyle('/messages') + ' w-full'}>
+                    <MessageSquare size={17} />
+                    Messages
+                  </Link>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-slate-900 border-b border-slate-800 px-4 pt-2 pb-4 space-y-2">
-          <Link
-            to="/discovery"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-slate-200 font-medium hover:bg-slate-800"
-          >
-            Explore Items
-          </Link>
-          <Link
-            to="/lost-items/create"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-rose-400 font-medium hover:bg-slate-800"
-          >
-            Report Lost Item
-          </Link>
-          <Link
-            to="/found-items/create"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-emerald-400 font-medium hover:bg-slate-800"
-          >
-            Report Found Item
-          </Link>
+                  <Link to="/profile" onClick={closeMobileMenu} className={linkStyle('/profile') + ' w-full'}>
+                    <User size={17} />
+                    My Profile
+                  </Link>
+                </>
+              )}
 
-          {isAuthenticated ? (
-            <>
-              <Link
-                to="/matches"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-purple-400 font-medium hover:bg-slate-800"
-              >
-                AI Matches
-              </Link>
-              <Link
-                to="/claims"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-indigo-400 font-medium hover:bg-slate-800"
-              >
-                My Claims
-              </Link>
-              <Link
-                to="/messages"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-cyan-400 font-medium hover:bg-slate-800"
-              >
-                Messages
-              </Link>
-              <Link
-                to="/profile"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block px-3 py-2 rounded-lg text-slate-200 font-medium hover:bg-slate-800"
-              >
-                My Profile
-              </Link>
               {isAdmin && (
                 <Link
                   to="/admin/dashboard"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-purple-300 font-medium hover:bg-slate-800"
+                  onClick={closeMobileMenu}
+                  className="flex items-center gap-2 w-full px-4 py-3 rounded-xl text-purple-300 hover:bg-purple-500/10 transition-all"
                 >
+                  <ShieldAlert size={17} />
                   Admin Panel
                 </Link>
               )}
-              <button
-                onClick={() => {
-                  logout();
-                  setMobileMenuOpen(false);
-                  navigate('/');
-                }}
-                className="w-full text-left px-3 py-2 rounded-lg text-rose-400 font-medium hover:bg-slate-800"
-              >
-                Log Out
-              </button>
-            </>
-          ) : (
-            <div className="pt-2 border-t border-slate-800 flex flex-col gap-2">
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-center py-2 text-slate-300 font-medium bg-slate-800 rounded-lg"
-              >
-                Log In
-              </Link>
-              <Link
-                to="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-center py-2 text-white font-semibold bg-gradient-to-r from-cyan-500 to-indigo-600 rounded-lg"
-              >
-                Register Account
-              </Link>
+
+              {isAuthenticated ? (
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 w-full px-4 py-3 rounded-xl text-rose-300 hover:bg-rose-500/10 transition-all"
+                >
+                  <LogOut size={17} />
+                  Log Out
+                </button>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/10">
+                  <Link
+                    to="/login"
+                    onClick={closeMobileMenu}
+                    className="text-center px-4 py-3 rounded-xl bg-white/5 text-white hover:bg-white/10 transition-all"
+                  >
+                    Log In
+                  </Link>
+
+                  <Link
+                    to="/register"
+                    onClick={closeMobileMenu}
+                    className="text-center px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold"
+                  >
+                    Register
+                  </Link>
+                </div>
+              )}
             </div>
           )}
         </div>
-      )}
+      </div>
     </nav>
   );
 }
