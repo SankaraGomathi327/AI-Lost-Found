@@ -85,21 +85,20 @@ Once the database is seeded (`npm run seed`), you can log in using these account
 
 ## 🚀 How to Run Locally
 
-### 1. Clone & Setup
-```bash
-# Install dependencies for root, server, and client
+# Clone the repository
+git clone https://github.com/SankaraGomathi327/AI-Lost-Found.git
+
+cd AI-Lost-Found
+
+# Install dependencies
 npm run setup
-```
 
 ### 2. Configure Environment Variables
-Copy `.env.example` to `server/.env`:
-```env
 PORT=5000
 NODE_ENV=development
 CLIENT_URL=http://localhost:5173
 MONGODB_URI=mongodb://127.0.0.1:27017/ai_lost_found
-JWT_SECRET=super_secret_jwt_key_ai_lost_found_2026
-```
+JWT_SECRET=your_secret_key
 
 ### 3. Seed Database
 ```bash
